@@ -215,7 +215,7 @@ router.post('/funcionarios', autenticar, exigirPerfilFazendeiro, async (req: Req
 router.get('/funcionarios', autenticar, exigirPerfilFazendeiro, async (_req: Request, res: Response) => {
   try {
     const resultado = await pool.query(
-      `SELECT id, nome, email, cargo, telefone, criado_em
+      `SELECT funcionario_id AS id, nome, email, cargo, criado_em
        FROM vw_funcionarios_fazenda
        ORDER BY criado_em DESC`
     );
@@ -255,8 +255,9 @@ router.post('/tarefas', autenticar, exigirPerfilFazendeiro, async (req: Request,
       status: 'pendente',
     });
   } catch (erro: unknown) {
+    console.error('ERRO TAREFAS:', erro);
     const { status, mensagem } = mapearErroPostgres(erro);
-    res.status(status).json({ erro: mensagem });
+    res.status(status).json({ erro: mensagem, detalhes: String(erro) });
   }
 });
 
