@@ -241,7 +241,7 @@ router.post('/tarefas', autenticar, exigirPerfilFazendeiro, async (req: Request,
 
   try {
     const resultado = await pool.query(
-      `SELECT criar_tarefa($1, $2, $3, $4, $5) AS id`,
+      `SELECT criar_tarefa($1::INTEGER, $2::VARCHAR, $3::TEXT, $4::DATE, $5::INTEGER) AS id`,
       [req.usuario?.sub, dados.titulo, dados.descricao, dados.prazo, dados.responsavelId]
     );
 
@@ -255,9 +255,8 @@ router.post('/tarefas', autenticar, exigirPerfilFazendeiro, async (req: Request,
       status: 'pendente',
     });
   } catch (erro: unknown) {
-    console.error('ERRO TAREFAS:', erro);
     const { status, mensagem } = mapearErroPostgres(erro);
-    res.status(status).json({ erro: mensagem, detalhes: String(erro) });
+    res.status(status).json({ erro: mensagem });
   }
 });
 
